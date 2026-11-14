@@ -175,6 +175,8 @@ section { position: relative; scroll-margin-top: var(--header-height); }
   <noscript><link rel="stylesheet" href="style.css?v=20261025-hero-drift-1"></noscript>
   <link rel="stylesheet" href="guestbook.css?v=20260914-book-layout-1">
   <script defer src="guestbook-loader.js?v=20260914-book-layout-1"></script>
+  <link rel="stylesheet" href="articles.css?v=20261114-articles-1">
+  <script src="site-navigation-init.js?v=20261114-articles-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳至正文</a>
@@ -254,10 +256,11 @@ section { position: relative; scroll-margin-top: var(--header-height); }
           <a href="#works" data-index-link data-gallery-target="nightscape" data-preview="assets/gallery/hero/nightscape.webp"><span>02.4</span><b>星野</b><em>NIGHTSCAPE</em><i data-index-category-count="nightscape"></i></a>
           <a href="#works" data-index-link data-gallery-target="earth" data-preview="assets/gallery/previews/earth/earth-022.webp" data-preview-position="center"><span>02.5</span><b>大地</b><em>EARTH</em><i data-index-category-count="earth"></i></a>
           <a href="#films" data-index-link data-preview="assets/videos/jupiter-poster.jpg"><span>03</span><b>动态影像</b><em>MOTION</em></a>
-          <a href="#records" data-index-link data-preview="assets/gallery/previews/sunmoon/planetary-04.webp"><span>04</span><b>媒体与荣誉</b><em>MEDIA &amp; HONORS</em></a>
-          <a href="#equipment" data-index-link data-preview="assets/equipment/previews/equipment-c925hd.webp"><span>05</span><b>设备</b><em>EQUIPMENT</em></a>
-          <a href="#contact" data-index-link data-preview="assets/gallery/previews/earth/earth-052.webp" data-preview-position="center"><span>06</span><b>结尾</b><em>FINALE</em></a>
-          <a href="#guestbook" data-index-link><span>07</span><b>留言簿</b><em>GUESTBOOK</em></a>
+          <a href="#writing" data-index-link data-preview="assets/publications/astro-guide/cover.webp" data-preview-kind="publication"><span>04</span><b>文章</b><em>WRITING</em></a>
+          <a href="#records" data-index-link data-preview="assets/gallery/previews/sunmoon/planetary-04.webp"><span>05</span><b>媒体与荣誉</b><em>MEDIA &amp; HONORS</em></a>
+          <a href="#equipment" data-index-link data-preview="assets/equipment/previews/equipment-c925hd.webp"><span>06</span><b>设备</b><em>EQUIPMENT</em></a>
+          <a href="#contact" data-index-link data-preview="assets/gallery/previews/earth/earth-052.webp" data-preview-position="center"><span>07</span><b>结尾</b><em>FINALE</em></a>
+          <a href="#guestbook" data-index-link><span>08</span><b>留言簿</b><em>GUESTBOOK</em></a>
         </nav>
         <figure class="index-preview" aria-hidden="true">
           <img data-deferred-manual data-deferred-src="assets/gallery/previews/nightscape/nightscape-03.webp" width="1600" height="1067" alt="" decoding="async">
@@ -337,6 +340,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
         <video data-preview-src="assets/videos/jupiter.mp4" data-deferred-poster="assets/video-posters/previews/local-jupiter-observation.webp" muted loop playsinline preload="none" data-home-motion aria-label="木星动态观测影像"></video>
         <span><i>06</i><b>动态影像</b><em>MOTION</em><small>00:06</small></span>
       </a>
+      <a class="motion-gateway writing-gateway" href="#writing" data-transition-link><span><i>07</i><b>文章</b><em>WRITING</em><small></small></span></a>
     </section>
 
     <section class="works" id="works" data-section="02" data-section-name="摄影作品">
@@ -386,7 +390,14 @@ section { position: relative; scroll-margin-top: var(--header-height); }
       <p class="film-status" data-film-status aria-live="polite"></p>
     </section>
 
-    <section class="records" id="records" data-section="04" data-section-name="媒体与荣誉">
+<!-- articles:start -->
+    <section class="writing-section" id="writing" data-section="04" data-section-name="文章" aria-labelledby="writing-title">
+      <header class="writing-heading reveal"><h2 id="writing-title">文章</h2><a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a></header>
+      <div class="writing-grid reveal"><article class="writing-feature"><a class="writing-cover" href="/articles/astro-guide/" aria-label="一张天文图像的诞生"><img src="assets/publications/astro-guide/cover.webp" width="600" height="849" alt="一张天文图像的诞生封面" loading="lazy" decoding="async"></a><div class="writing-copy"><h3><a href="/articles/astro-guide/">一张天文图像的诞生</a></h3></div></article></div>
+    </section>
+<!-- articles:end -->
+
+    <section class="records" id="records" data-section="05" data-section-name="媒体与荣誉">
       <header class="section-heading reveal"><p>MEDIA &amp; HONORS</p><h2>媒体与荣誉</h2></header>
       <div class="archive-list reveal">
         <a class="archive-row" data-analytics-outbound="article-first-light" data-analytics-entry="records" href="https://mp.weixin.qq.com/s/K_0qa-cIS_PpmyEyQJ11Sg" target="_blank" rel="noopener"><time>2026.02.11</time><span>发表</span><b>星影｜何时达遥夜，乍见初日明</b><em>中国国家天文 ↗</em></a>
@@ -399,7 +410,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
       </div>
     </section>
 
-    <section class="equipment" id="equipment" data-section="05" data-section-name="设备">
+    <section class="equipment" id="equipment" data-section="06" data-section-name="设备">
       <div class="equipment-media reveal" aria-label="设备与观测现场">
         <div class="equipment-track" data-equipment-track>
           <figure><picture><source media="(max-width: 760px)" data-deferred-srcset="assets/equipment/responsive/equipment-720.webp"><img data-equipment-media data-deferred-manual data-deferred-src="assets/equipment/responsive/equipment-1280.webp" alt="摄影与观测设备" decoding="async"></picture><figcaption>设备记录</figcaption></figure>
@@ -428,7 +439,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
       </div>
     </section>
 
-    <section class="arrival" id="contact" data-section="06" data-section-name="结尾">
+    <section class="arrival" id="contact" data-section="07" data-section-name="结尾">
       <div class="arrival-hero">
         <div class="arrival-sky" aria-hidden="true">
           <img data-deferred-src="assets/gallery/nightscape/nightscape-05.jpg" width="1800" height="1010" alt="" decoding="async">
@@ -574,8 +585,9 @@ section { position: relative; scroll-margin-top: var(--header-height); }
   <script defer src="cloudbase-config.js?v=20260720-cloudbase-1"></script>
   <script defer src="video-data.js?v=20261022-media-1"></script>
   <script defer src="gallery-data.js?v=20260911-japan-1"></script>
-  <script defer src="script.js?v=20261028-interactions-1"></script>
+  <script defer src="script.js?v=20261114-articles-1"></script>
   <script defer src="analytics-config.js?v=20261028-interactions-1"></script>
   <script defer src="analytics.js?v=20261028-interactions-1"></script>
+  <script defer src="site-navigation.js?v=20261114-articles-1"></script>
 </body>
 </html>

@@ -32,6 +32,13 @@ jobs:
         run: python -m pip install Pillow==12.2.0
       - name: Verify JavaScript
         run: |
+          python tools/build-articles.py
+          python tools/build-articles.py --check
+          node --check site-navigation.js
+          node --check site-navigation-init.js
+          node --check article-index.js
+          node --check guide-article.js
+          node --check guide-reader.js
           node --check image-loader.js
           node --test tools/test-image-loading.cjs
           node --test tools/test-interaction-polish.cjs
@@ -74,6 +81,8 @@ jobs:
           node tools/test-responsive-browser.cjs
           node tools/test-recovery-browser.cjs
           node tools/test-ending-browser.cjs
+          node tools/test-articles-browser.cjs
+          node tools/test-article-navigation-browser.cjs
           node tools/test-site-dialogs-browser.cjs
           node tools/test-guestbook-browser.cjs
           node tools/test-media-admin-browser.cjs

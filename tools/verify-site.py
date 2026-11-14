@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 STYLE_CACHE_VERSION = "20261025-hero-drift-1"
 ADMIN_STYLE_CACHE_VERSION = "20261028-interactions-1"
 ADMIN_SCRIPT_CACHE_VERSION = "20261022-video-form-1"
-SCRIPT_CACHE_VERSION = "20261028-interactions-1"
+SCRIPT_CACHE_VERSION = "20261114-articles-1"
 CLOUDBASE_CACHE_VERSION = "20260720-cloudbase-1"
 CLOUDBASE_SDK_URL = "https://static.cloudbase.net/cloudbase-js-sdk/2.24.0/cloudbase.full.js"
 CLOUDBASE_ADMIN_URL = "https://plutonoc-studio-activity-book-web-d7djhe7bb1e834.webapps.tcloudbase.com/"
@@ -156,7 +156,7 @@ def verify_local(root: Path) -> None:
         'data-directory-status-select',
         'data-photo-copy-link',
         '<b>媒体与荣誉</b><em>MEDIA &amp; HONORS</em>',
-        'id="records" data-section="04" data-section-name="媒体与荣誉"',
+        'id="records" data-section="05" data-section-name="媒体与荣誉"',
         '<p>MEDIA &amp; HONORS</p><h2>媒体与荣誉</h2>',
     )
     for token in required_html:
@@ -460,8 +460,11 @@ def verify_local(root: Path) -> None:
     for reference in sorted(referenced):
         if reference.startswith(("http://", "https://", "mailto:", "javascript:")):
             continue
-        clean = reference.split("?", 1)[0]
-        require((root / clean).is_file(), f"Referenced local file is missing: {clean}")
+        clean = reference.split("?", 1)[0].lstrip("/")
+        target = root / clean
+        if reference.split("?", 1)[0].endswith("/"):
+            target = target / "index.html"
+        require(target.is_file(), f"Referenced local file is missing: {clean}")
 
     print(f"Local site verification passed; runtime web fonts: 0 bytes; owned first-view budget: {initial_owned} bytes")
 

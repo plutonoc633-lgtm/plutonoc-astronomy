@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "astro-guide",
+      "title": "一张天文图像的诞生",
+      "url": "/articles/astro-guide/",
+      "cover": "/assets/publications/astro-guide/cover.webp",
+      "coverWidth": 600,
+      "coverHeight": 849,
+      "reader": "/read/astro-guide/",
+      "manifest": "/assets/publications/astro-guide/guide.json",
+      "download": "/assets/publications/astro-guide/guide.pdf",
+      "sourceSha256": "dc35a441f1f85044ba3141dbbd4dac9b7c2fd6c6b589b96ff4e6c05ab611db65"
+    }
+  ]
+}

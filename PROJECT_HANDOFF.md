@@ -1,11 +1,19 @@
 # PlutonoC 项目交接文档
 
-更新时间：2026-10-28
+更新时间：2026-11-14
 线上地址：https://plutonoc.cn/
 GitHub Pages：https://plutonoc633-lgtm.github.io/plutonoc-astronomy/
 项目目录：`C:\Users\komorebi\Documents\Codex\2026-06-05\plugin-computer-use-openai-bundled\outputs`
 分支：`main`
 当前发布基线：`main`（提交哈希以 `git log -1 --oneline` 为准）
+
+## 2026-11-14 文章区与天文摄影指南
+
+- 新增文章入口、首页文章区、独立列表、指南详情与39页阅读器；样式按用户确认的大封面、下方居中标题实施。首页位置为动态影像之后、媒体与荣誉之前。
+- 指南原 PDF 保持不变，可下载；页面图、搜索文本、350处内部链接按原文生成。首页不请求指南全文或 PDF。
+- 保留原摄影、视频、留言、后台与统计服务。文章从仓库维护，本轮未新增后台编辑标签或云端统计事件。
+- 使用主站 INDEX、过场与键盘规则，原生返回恢复浏览位置；具体维护与验收边界见 `ARTICLES.md`。
+- 新增两组文章浏览器回归，并将目录总入口检查由11项同步为12项。
 
 ## 2026-10-28 球面拖动顿挫与绘制
 
@@ -64,9 +72,10 @@ GitHub Pages：https://plutonoc633-lgtm.github.io/plutonoc-astronomy/
 1. 首页
 2. 摄影作品
 3. 动态影像
-4. 媒体与荣誉
-5. 设备
-6. 结尾
+4. 文章
+5. 媒体与荣誉
+6. 设备
+7. 结尾
 
 摄影分类顺序：`深空 / 日月 / 行星 / 星野 / 大地`。动态影像独立，不计入照片数量。
 

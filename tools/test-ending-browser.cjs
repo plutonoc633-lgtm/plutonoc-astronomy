@@ -18,7 +18,7 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
         })};
       });
       assert.equal(result.scroll,0);assert.ok(result.overflow<=1,JSON.stringify({viewport,result}));
-      assert.equal(result.items.length,11);assert.ok(result.items.every(x=>x.visible&&x.lines===1&&!x.clipped),JSON.stringify({viewport,result}));
+      assert.equal(result.items.length,12);assert.ok(result.items.every(x=>x.visible&&x.lines===1&&!x.clipped),JSON.stringify({viewport,result}));
       if(viewport.width===1920||viewport.width===390)await page.screenshot({path:`work/index-all-visible-${viewport.width}.png`});
       await page.keyboard.press('Escape');
     }
@@ -34,6 +34,6 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
     await page.screenshot({path:'work/ending-continuous-desktop.png'});
     await page.locator('[data-index-open]').click();await page.locator('.index-nav a[href="#guestbook"]').click();await page.waitForURL('**/#guestbook');
     await page.waitForFunction(()=>document.querySelector('[data-guestbook]').dataset.initialized==='true');
-    console.log('PASS all 11 index links visible without scrolling in 9 viewports; labels stay on one line; original ending restored; guestbook last; no background gap; anchor initializes.');
+    console.log('PASS all 12 index links visible without scrolling in 9 viewports; labels stay on one line; original ending restored; guestbook last; no background gap; anchor initializes.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

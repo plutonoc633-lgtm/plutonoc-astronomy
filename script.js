@@ -390,6 +390,7 @@
     indexCount.textContent = $('span', link)?.textContent || '';
     indexName.textContent = $('b', link)?.textContent || '';
     const source = link.dataset.preview;
+    indexPreview.closest('.index-preview').classList.toggle('is-publication', link.dataset.previewKind === 'publication');
     const position = link.dataset.previewPosition || 'center';
     if (!source) return;
     if (indexPreview.getAttribute('src') === source) {
@@ -469,6 +470,7 @@
     const destinations = {
       '#home': ['PLUTONOC', 'HOME', ''],
       '#films': ['MOTION', 'DYNAMIC IMAGE', ''],
+      '#writing': ['WRITING', '文章', ''],
       '#records': ['PUBLIC RECORDS', 'MEDIA & HONORS', ''],
       '#equipment': ['EQUIPMENT', 'SYSTEMS', ''],
       '#contact': ['PLUTONOC', '择日成星', ''],
@@ -493,7 +495,7 @@
     if (interaction) {
       const targetId = category ? `works:${category}` : normalizedHash.slice(1);
       if (category) recordInteraction('category', category, categoryLabel(category), interaction.entry, interaction.token);
-      else if (interaction.entry === 'index') recordInteraction('index-select', targetId, interaction.title, 'index', interaction.token);
+      else if (interaction.entry === 'index' && targetId !== 'writing') recordInteraction('index-select', targetId, interaction.title, 'index', interaction.token);
     }
     scrollDirty = true;
     requestMainFrame();
