@@ -9,7 +9,7 @@ const sections = new Set(['home', 'works', 'films', 'records', 'equipment', 'con
 const interactionActions = new Set(['outbound', 'category', 'index-open', 'index-select', 'directory-open', 'directory-filter', 'directory-search', 'directory-select', 'directory-unseen', 'directory-continue', 'photo-next', 'photo-prev', 'photo-copy', 'photo-copy-manual', 'equipment-tab', 'equipment-photo']);
 const interactionEntries = new Set(['home', 'index', 'gallery', 'directory', 'photo', 'records', 'footer', 'video', 'equipment', 'button', 'keyboard', 'touch', 'drag', 'wheel']);
 const categories = new Set(['all', 'deepsky', 'sunmoon', 'planet', 'nightscape', 'earth']);
-const outboundNames = { 'article-first-light': '中国国家天文：何时达遥夜，乍见初日明', 'article-snow-stars': '中国国家天文：风霜固成雪，时光结为星', 'article-stars': '中国国家天文：亿万星辰奔涌向我', 'award-a1': '星耀山河：A1优秀奖', 'award-b1': '星耀山河：B1三等奖', 'award-b2': '星耀山河：B2优秀奖', 'jiangnan-report': '江南大学：一起来数星星', 'social-bilibili': 'PlutonoC B站主页', 'social-douyin': 'PlutonoC 抖音主页', 'social-xiaohongshu': 'PlutonoC 小红书主页' };
+const outboundNames = { 'article-wandering-bark': '中国国家天文：A Star to Every Wandering Bark', 'article-first-light': '中国国家天文：何时达遥夜，乍见初日明', 'article-snow-stars': '中国国家天文：风霜固成雪，时光结为星', 'article-stars': '中国国家天文：亿万星辰奔涌向我', 'award-a1': '星耀山河：A1优秀奖', 'award-b1': '星耀山河：B1三等奖', 'award-b2': '星耀山河：B2优秀奖', 'jiangnan-report': '江南大学：一起来数星星', 'social-bilibili': 'PlutonoC B站主页', 'social-douyin': 'PlutonoC 抖音主页', 'social-xiaohongshu': 'PlutonoC 小红书主页' };
 function interactionFields(event) {
   const target = String(event.target || ''), entry = String(event.entry || '');
   if (!interactionActions.has(event.key) || !interactionEntries.has(entry) || !/^[a-z0-9][a-z0-9._:-]{0,127}$/.test(target)) throw fail('INVALID_INPUT', '互动格式无效');

@@ -42,6 +42,7 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
     await page.locator('.film-card').first().click(); assert.equal(await page.locator('.bilibili-player').count(),1); await page.keyboard.press('Escape');
     await page.locator('[data-guestbook]').scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('[data-guestbook]').dataset.initialized==='true');
+    await page.getByText('还没有公开留言。',{exact:true}).waitFor();
     assert.equal(requests.filter(url=>url==='https://qa.test/book').length,1);
     await page.locator('[data-guestbook]').screenshot({path:'work/book-home-desktop.png'});
     await page.setViewportSize({width:390,height:844});await page.locator('[data-guestbook]').screenshot({path:'work/book-home-mobile.png'});
