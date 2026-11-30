@@ -502,7 +502,7 @@
   function transitionTo(hash, category = null, interaction = null) {
     const normalizedHash = normalizeHash(hash);
     if (!$(normalizedHash)) return;
-    cancelNavigation();
+    window.dispatchEvent(new Event('plutonoc:navigation-start'));
     const epoch = navigationEpoch;
     updateCurtain(category, normalizedHash);
     if (reducedMotion) {
@@ -520,13 +520,17 @@
 
   $$('a[data-transition-link], [data-index-link]').forEach(link => {
     link.addEventListener('click', event => {
-      if (!link.hash || !$(link.hash)) return;
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const target = new URL(link.href);
+      if (target.origin !== location.origin || target.pathname !== location.pathname || target.search !== location.search) return;
+      if (!target.hash || !document.getElementById(target.hash.slice(1))) return;
       event.preventDefault();
       const category = link.dataset.homeFilter || link.dataset.galleryTarget || null;
       transitionTo(link.hash, category, { entry: link.hasAttribute('data-index-link') ? 'index' : 'home', title: $('b', link)?.textContent || link.hash.slice(1), token: event });
     });
   });
 
+  window.addEventListener('plutonoc:navigation-start', cancelNavigation);
   window.addEventListener('pagehide', cancelNavigation);
   window.addEventListener('hashchange', cancelNavigation);
   window.addEventListener('popstate', event => {

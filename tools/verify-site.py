@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 STYLE_CACHE_VERSION = "20261130-layout-1"
 ADMIN_STYLE_CACHE_VERSION = "20261028-interactions-1"
 ADMIN_SCRIPT_CACHE_VERSION = "20261022-video-form-1"
-SCRIPT_CACHE_VERSION = "20261130-refresh-1"
+SCRIPT_CACHE_VERSION = "20261130-curtain-1"
 CLOUDBASE_CACHE_VERSION = "20260720-cloudbase-1"
 CLOUDBASE_SDK_URL = "https://static.cloudbase.net/cloudbase-js-sdk/2.24.0/cloudbase.full.js"
 CLOUDBASE_ADMIN_URL = "https://plutonoc-studio-activity-book-web-d7djhe7bb1e834.webapps.tcloudbase.com/"

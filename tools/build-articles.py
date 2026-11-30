@@ -13,6 +13,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '20261114-articles-1'
+NAV_VERSION = '20261130-curtain-1'
 
 def build(check=False):
     catalog = json.loads((ROOT / 'content/articles.json').read_text('utf-8'))['items']
@@ -53,7 +54,7 @@ def build(check=False):
         canonical = 'https://plutonoc.cn/' + path.removesuffix('index.html')
         meta = f'<link rel="canonical" href="{canonical}">'
         meta += '<meta name="robots" content="noindex,follow">' if template == 'reader.html' else f'<meta name="description" content="{description}"><meta property="og:title" content="{title}"><meta property="og:type" content="article"><meta property="og:url" content="{canonical}"><meta property="og:image" content="https://plutonoc.cn/assets/publications/astro-guide/cover.webp">'
-        scripts = f'<script src="/site-navigation-init.js?v={VERSION}"></script><script defer src="/site-navigation.js?v={VERSION}"></script>'
+        scripts = f'<script src="/site-navigation-init.js?v={NAV_VERSION}"></script><script defer src="/site-navigation.js?v={NAV_VERSION}"></script>'
         if template != 'reader.html': scripts += f'<script defer src="/article-index.js?v={VERSION}"></script>'
         text = text.replace('</head>',meta+scripts+'</head>')
         outputs[path] = text
