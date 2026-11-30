@@ -74,8 +74,8 @@ function stat(a) { a=a.slice().sort((x,y)=>x-y); return {samples:a.length,p95:a[
     await p.locator('[data-analytics-outbound]:not([data-video-external])').evaluateAll(links=>links.forEach(a=>a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))));
     const a=p.locator('[data-analytics-outbound="social-bilibili"]');await a.dispatchEvent('click');await a.dispatchEvent('auxclick',{button:1});
     const e=interactions(await flush(p)).filter(x=>x.key==='outbound');
-    assert.equal(e.length,12);assert.equal(e.filter(x=>x.target==='social-bilibili').length,3);
-    assert(e.some(x=>x.target==='award-a1'));assert(e.some(x=>x.target==='award-b1'));assert(e.some(x=>x.target==='award-b2'));
+    assert.equal(e.length,9);assert.equal(e.filter(x=>x.target==='social-bilibili').length,3);
+    assert(!e.some(x=>['award-a1','award-b1','award-b2'].includes(x.target)));
     assert(e.every(x=>!JSON.stringify(x).includes('https://')));await p.close();
   });
   await check('directory IME/search privacy, canceled debounce, filters and actual category selection',async()=>{
