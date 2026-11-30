@@ -13,10 +13,10 @@ from urllib.parse import urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 
-STYLE_CACHE_VERSION = "20261025-hero-drift-1"
+STYLE_CACHE_VERSION = "20261130-layout-1"
 ADMIN_STYLE_CACHE_VERSION = "20261028-interactions-1"
 ADMIN_SCRIPT_CACHE_VERSION = "20261022-video-form-1"
-SCRIPT_CACHE_VERSION = "20261114-articles-1"
+SCRIPT_CACHE_VERSION = "20261130-refresh-1"
 CLOUDBASE_CACHE_VERSION = "20260720-cloudbase-1"
 CLOUDBASE_SDK_URL = "https://static.cloudbase.net/cloudbase-js-sdk/2.24.0/cloudbase.full.js"
 CLOUDBASE_ADMIN_URL = "https://plutonoc-studio-activity-book-web-d7djhe7bb1e834.webapps.tcloudbase.com/"
@@ -356,8 +356,8 @@ def verify_local(root: Path) -> None:
     require(re.search(r'gallery-data\.js\?v=[A-Za-z0-9._-]+', index), "Gallery cache version is missing")
     require(re.search(r'video-data\.js\?v=[A-Za-z0-9._-]+', index), "Video cache version is missing")
     require(
-        "searchParams.has('photo')" in index,
-        "Photo permalink reloads must bypass the reload-to-home rule",
+        "reloadHome" not in index and "plutonoc.reload-position" in (PROJECT_ROOT / "script.js").read_text("utf-8"),
+        "Reload must preserve the current location",
     )
     for marker in (
         "function ensureArchiveCanvas()",

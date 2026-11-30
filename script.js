@@ -6,8 +6,6 @@
   const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const mobileMedia = window.matchMedia('(max-width: 760px), (max-width: 1060px) and (max-height: 560px) and (hover: none) and (pointer: coarse)');
   let isMobile = mobileMedia.matches;
-  const reloadToHome = document.documentElement.dataset.reloadHome === 'true';
-  delete document.documentElement.dataset.reloadHome;
   const $ = (selector, root = document) => root?.querySelector(selector);
   const $$ = (selector, root = document) => [...(root?.querySelectorAll(selector) || [])];
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -777,20 +775,36 @@
     if (location.hash !== initialHash) {
       history.replaceState(history.state, '', `${location.pathname}${location.search}${initialHash}`);
     }
-    if (initialHash !== '#home') finishNavigation(initialHash, history.state?.category || null, false);
+    let saved = null;
+    try {
+      const position = JSON.parse(sessionStorage.getItem('plutonoc.reload-position') || 'null');
+      sessionStorage.removeItem('plutonoc.reload-position');
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && position?.url === location.href) saved = position;
+    } catch { /* Storage may be disabled. */ }
+    if (saved && Number.isFinite(saved.y) && !photoIdFromUrl()) {
+      if (saved.gallery) {
+        const canvas = ensureArchiveCanvas();
+        if (canvas && canvas.filter !== saved.gallery.filter) canvas.setFilter(saved.gallery.filter, true);
+        if (canvas && canvas.tile.width && canvas.tile.height) {
+          canvas.camera.x = saved.gallery.x * canvas.tile.width;
+          canvas.camera.y = saved.gallery.y * canvas.tile.height;
+          canvas.requestDraw();
+        }
+      }
+      scrollTo({ top: saved.y, behavior: 'instant' });
+    } else if (initialHash !== '#home') finishNavigation(initialHash, history.state?.category || null, false);
     if (photoIdFromUrl()) requestAnimationFrame(openPhotoFromLocation);
     layoutDirty = true;
     scrollDirty = true;
     requestMainFrame();
   }, { once: true });
-  window.addEventListener('pageshow', () => {
-    if (!reloadToHome) return;
-    requestAnimationFrame(() => {
-      scrollTo(0, 0);
-      scrollDirty = true;
-      requestMainFrame();
-    });
-  }, { once: true });
+  window.addEventListener('pagehide', () => {
+    const canvas = archiveCanvas;
+    const gallery = canvas?.tile.width && canvas.tile.height ? {
+      filter: canvas.filter, x: canvas.camera.x / canvas.tile.width, y: canvas.camera.y / canvas.tile.height
+    } : null;
+    try { sessionStorage.setItem('plutonoc.reload-position', JSON.stringify({ url: location.href, y: scrollY, gallery })); } catch { /* Optional reload memory. */ }
+  });
 
   /* ImageBitmap LRU */
   class BitmapCache {

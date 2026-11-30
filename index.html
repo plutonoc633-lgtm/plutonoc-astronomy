@@ -27,15 +27,7 @@
   <link rel="apple-touch-icon" href="assets/branding/apple-touch-icon.png" sizes="180x180">
   <title>PlutonoC</title>
   <script>
-    (() => {
-      history.scrollRestoration = 'manual';
-      const navigation = performance.getEntriesByType('navigation')[0];
-      if (navigation?.type !== 'reload') return;
-      if (new URL(location.href).searchParams.has('photo')) return;
-      document.documentElement.dataset.reloadHome = 'true';
-      history.replaceState(history.state, '', location.pathname + location.search);
-      scrollTo(0, 0);
-    })();
+    history.scrollRestoration = 'manual';
   </script>
   <link rel="preload" href="assets/gallery/hero/earth-mobile.webp" as="image" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
   <link rel="preload" href="assets/gallery/hero/earth.webp" as="image" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
@@ -170,9 +162,9 @@ section { position: relative; scroll-margin-top: var(--header-height); }
 .hero-handwriting-motion { display: block; }
   </style>
   <!-- CRITICAL_CSS_END -->
-  <link rel="preload" href="style.css?v=20261025-hero-drift-1" as="style">
-  <link rel="stylesheet" href="style.css?v=20261025-hero-drift-1" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="style.css?v=20261025-hero-drift-1"></noscript>
+  <link rel="preload" href="style.css?v=20261130-layout-1" as="style">
+  <link rel="stylesheet" href="style.css?v=20261130-layout-1" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="style.css?v=20261130-layout-1"></noscript>
   <link rel="stylesheet" href="guestbook.css?v=20260914-book-layout-1">
   <script defer src="guestbook-loader.js?v=20260914-book-layout-1"></script>
   <link rel="stylesheet" href="articles.css?v=20261114-articles-1">
@@ -338,14 +330,14 @@ section { position: relative; scroll-margin-top: var(--header-height); }
       </nav>
       <a class="motion-gateway" href="#films" data-transition-link>
         <video data-preview-src="assets/videos/jupiter.mp4" data-deferred-poster="assets/video-posters/previews/local-jupiter-observation.webp" muted loop playsinline preload="none" data-home-motion aria-label="木星动态观测影像"></video>
-        <span><i>06</i><b>动态影像</b><em>MOTION</em><small>00:06</small></span>
+        <span><b>动态影像</b><em>MOTION</em></span>
       </a>
-      <a class="motion-gateway writing-gateway" href="#writing" data-transition-link><span><i>07</i><b>文章</b><em>WRITING</em><small></small></span></a>
+      <a class="motion-gateway writing-gateway" href="#writing" data-transition-link><span><b>文章</b><em>WRITING</em></span></a>
     </section>
 
     <section class="works" id="works" data-section="02" data-section-name="摄影作品">
       <header class="section-heading reveal">
-        <p>PHOTOGRAPHY / 128 OBSERVATIONS</p>
+        <p>PHOTOGRAPHY</p>
         <h2>摄影作品</h2>
         <span><b data-work-total>128</b> PHOTOGRAPHS</span>
       </header>
@@ -392,7 +384,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
 
 <!-- articles:start -->
     <section class="writing-section" id="writing" data-section="04" data-section-name="文章" aria-labelledby="writing-title">
-      <header class="writing-heading reveal"><h2 id="writing-title">文章</h2><a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a></header>
+      <header class="writing-heading reveal"><h2 id="writing-title">文章</h2></header>
       <div class="writing-grid reveal"><article class="writing-feature"><a class="writing-cover" href="/articles/astro-guide/" aria-label="一张天文图像的诞生"><img src="assets/publications/astro-guide/cover.webp" width="600" height="849" alt="一张天文图像的诞生封面" loading="lazy" decoding="async"></a><div class="writing-copy"><h3><a href="/articles/astro-guide/">一张天文图像的诞生</a></h3></div></article></div>
     </section>
 <!-- articles:end -->
@@ -583,7 +575,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
   <script defer src="cloudbase-config.js?v=20260720-cloudbase-1"></script>
   <script defer src="video-data.js?v=20261022-media-1"></script>
   <script defer src="gallery-data.js?v=20260911-japan-1"></script>
-  <script defer src="script.js?v=20261114-articles-1"></script>
+  <script defer src="script.js?v=20261130-refresh-1"></script>
   <script defer src="analytics-config.js?v=20261028-interactions-1"></script>
   <script defer src="analytics.js?v=20261028-interactions-1"></script>
   <script defer src="site-navigation.js?v=20261114-articles-1"></script>

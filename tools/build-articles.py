@@ -29,8 +29,9 @@ def build(check=False):
         title, url = escape(item['title']), escape(item['url'], quote=True)
         cards.append(f'''<article class="writing-feature"><a class="writing-cover" href="{url}" aria-label="{title}"><img src="{escape(item['cover'], quote=True)}" width="{int(item['coverWidth'])}" height="{int(item['coverHeight'])}" alt="{title}封面" loading="lazy" decoding="async"></a><div class="writing-copy"><h3><a href="{url}">{title}</a></h3></div></article>''')
     grid = '<div class="writing-grid">' + '\n'.join(cards) + '</div>'
-    section = '''    <section class="writing-section" id="writing" data-section="04" data-section-name="文章" aria-labelledby="writing-title">
-      <header class="writing-heading reveal"><h2 id="writing-title">文章</h2><a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a></header>
+    archive_link = '<a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a>' if len(cards) > 1 else ''
+    section = f'''    <section class="writing-section" id="writing" data-section="04" data-section-name="文章" aria-labelledby="writing-title">
+      <header class="writing-heading reveal"><h2 id="writing-title">文章</h2>{archive_link}</header>
       ''' + grid.replace('class="writing-grid"', 'class="writing-grid reveal"').replace('src="/assets/', 'src="assets/') + '\n    </section>\n'
     index = (ROOT / 'index.html').read_text('utf-8')
     index, count = re.subn(r'<!-- articles:start -->[\s\S]*?<!-- articles:end -->',lambda _: '<!-- articles:start -->\n'+section+'<!-- articles:end -->',index)

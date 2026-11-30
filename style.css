@@ -350,7 +350,7 @@ section { position: relative; scroll-margin-top: var(--header-height); }
 .motion-gateway video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .18; filter: grayscale(.5); transition: opacity .5s ease, transform .8s var(--ease-cinematic); }
 .motion-gateway:hover video,
 .motion-gateway:focus-visible video { opacity: .5; transform: scale(1.02); }
-.motion-gateway > span { position: relative; z-index: 2; display: grid; grid-template-columns: 50px minmax(180px, .55fr) 1fr auto; align-items: center; height: 100%; padding: 0 var(--page-gutter); gap: 22px; background: linear-gradient(90deg, rgba(5,6,9,.96), rgba(5,6,9,.48), rgba(5,6,9,.88)); }
+.motion-gateway > span { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(180px, .55fr) 1fr; align-items: center; height: 100%; padding: 0 var(--page-gutter); gap: 22px; background: linear-gradient(90deg, rgba(5,6,9,.96), rgba(5,6,9,.48), rgba(5,6,9,.88)); }
 .motion-gateway i,
 .motion-gateway em,
 .motion-gateway small { color: var(--muted); font: normal 10px/1 var(--font-meta); letter-spacing: .14em; }
@@ -698,7 +698,7 @@ dialog { color: inherit; }
   .descent-panel.is-mobile-current { --panel-dim: 0; }
   .descent-panel-meta b { font-size: 40px; }
   .motion-gateway { height: 94px; }
-  .motion-gateway > span { grid-template-columns: 26px 1fr auto; gap: 12px; }
+  .motion-gateway > span { grid-template-columns: 1fr; gap: 12px; }
   .motion-gateway em { display: none; }
   .motion-gateway b { font-size: 23px; }
 
