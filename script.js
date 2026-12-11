@@ -2968,6 +2968,10 @@
   const videoShell = $('.video-shell', videoDialog);
   const videoCaption = $('.video-caption', videoDialog);
   let videoRatio = 16 / 9, videoLayoutFrame = 0;
+  const directVideoBackups = new Map([
+    ['https://api.plutonoc.cn/media?id=star-dream', 'star-dream.mp4'],
+    ['https://api.plutonoc.cn/media?id=tianjian-promo', 'tianjian-promo.mp4']
+  ]);
   function fitVideoDialog() {
     if (!videoDialog.open) return;
     const style = getComputedStyle(videoDialog);
@@ -2993,6 +2997,12 @@
     if (!videoPlayer.hidden && videoPlayer.videoWidth && videoPlayer.videoHeight) {
       videoRatio = videoPlayer.videoWidth / videoPlayer.videoHeight; scheduleVideoLayout();
     }
+  });
+  videoPlayer.addEventListener('error', () => {
+    if (!videoDialog.open || videoPlayer.hidden || !videoPlayer.error) return;
+    const file = directVideoBackups.get(videoPlayer.currentSrc || videoPlayer.src);
+    if (!file) return;
+    videoPlayer.src = 'https://github.com/plutonoc633-lgtm/plutonoc-astronomy/releases/download/site-media-v1/' + file;
   });
   function clearVideoPlayers() {
     videoPlayer.pause(); videoPlayer.removeAttribute('src'); videoPlayer.removeAttribute('poster'); videoPlayer.load();
