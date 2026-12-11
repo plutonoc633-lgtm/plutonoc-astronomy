@@ -1,5 +1,5 @@
 {
-  "contentVersion": "20261022-media-1",
+  "contentVersion": "20261211-media-1",
   "items": [
     {
       "aspectRatio": 1.7777777777777777,
@@ -31,13 +31,13 @@
       "id": "star-dream",
       "location": "",
       "posterPreviewUrl": "assets/video-posters/previews/star-dream.webp",
-      "posterUrl": "https://activity-book-web-d7djhe7bb1e834-1343388380.tcloudbaseapp.com/plutonoc/video-posters/star-dream-27s-v2.jpg",
+      "posterUrl": "assets/video-posters/star-dream-27s-v2.jpg",
       "sortOrder": 2,
       "status": "published",
       "summary": "",
       "title": "星辰行梦",
       "updatedAt": "",
-      "videoUrl": "https://activity-book-web-d7djhe7bb1e834-1343388380.ap-shanghai.app.tcloudbase.com/media?id=star-dream"
+      "videoUrl": "https://api.plutonoc.cn/media?id=star-dream"
     },
     {
       "aspectRatio": 1.7777777777777777,
@@ -48,13 +48,13 @@
       "id": "tianjian-promo",
       "location": "",
       "posterPreviewUrl": "assets/video-posters/previews/tianjian-promo.webp",
-      "posterUrl": "https://activity-book-web-d7djhe7bb1e834-1343388380.tcloudbaseapp.com/plutonoc/video-posters/tianjian-promo-title-v2.jpg",
+      "posterUrl": "assets/video-posters/tianjian-promo-title-v2.jpg",
       "sortOrder": 3,
       "status": "published",
       "summary": "",
       "title": "江南大学天文协会宣传片",
       "updatedAt": "",
-      "videoUrl": "https://activity-book-web-d7djhe7bb1e834-1343388380.ap-shanghai.app.tcloudbase.com/media?id=tianjian-promo"
+      "videoUrl": "https://api.plutonoc.cn/media?id=tianjian-promo"
     },
     {
       "aspectRatio": 1.7777777777777777,
