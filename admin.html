@@ -17,16 +17,10 @@
   </header>
 
   <main>
-    <section class="setup-panel" data-setup hidden>
-      <h1>后台暂不可用</h1>
-      <p>CloudBase 身份认证未能初始化，请稍后刷新。</p>
-    </section>
-
     <section class="login-panel" data-login hidden>
       <h1>登录</h1>
       <form data-login-form>
-        <label>账号<input name="username" autocomplete="username" required></label>
-        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <label>管理密钥<input name="password" type="password" autocomplete="off" required></label>
         <button type="submit">登录 <span>→</span></button>
         <p class="form-message" data-login-message role="status"></p>
       </form>
@@ -219,10 +213,8 @@
     </form>
   </dialog>
 
-  <script src="https://static.cloudbase.net/cloudbase-js-sdk/2.24.0/cloudbase.full.js"></script>
-  <script src="cloudbase-config.js?v=20260720-cloudbase-1"></script>
   <script src="admin-analytics.js?v=20261028-interactions-1"></script>
   <script src="admin-guestbook.js?v=20260914-guestbook-1"></script>
-  <script src="admin.js?v=20261022-video-form-1"></script>
+  <script src="admin.js?v=20261211-studio-1"></script>
 </body>
 </html>

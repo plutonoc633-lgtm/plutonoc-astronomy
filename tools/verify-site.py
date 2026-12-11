@@ -15,11 +15,11 @@ from urllib.request import Request, urlopen
 
 STYLE_CACHE_VERSION = "20261130-layout-1"
 ADMIN_STYLE_CACHE_VERSION = "20261028-interactions-1"
-ADMIN_SCRIPT_CACHE_VERSION = "20261022-video-form-1"
+ADMIN_SCRIPT_CACHE_VERSION = "20261211-studio-1"
 SCRIPT_CACHE_VERSION = "20261211-media-fallback-1"
-CLOUDBASE_CACHE_VERSION = "20260720-cloudbase-1"
 CLOUDBASE_SDK_URL = "https://static.cloudbase.net/cloudbase-js-sdk/2.24.0/cloudbase.full.js"
-CLOUDBASE_ADMIN_URL = "https://plutonoc-studio-activity-book-web-d7djhe7bb1e834.webapps.tcloudbase.com/"
+STUDIO_PATH = "admin.html"
+API_SITE = "https://api.plutonoc.cn"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_ASSETS = {
     "assets/branding/plutonoc-watermark-web.png": 100_000,
@@ -142,7 +142,7 @@ def verify_local(root: Path) -> None:
         'class="arrival-hero"',
         'class="arrival-outro"',
         'class="arrival-footer"',
-        f'<a class="footer-admin-entry" href="{CLOUDBASE_ADMIN_URL}">© 2026 PLUTONOC</a>',
+        f'<a class="footer-admin-entry" href="{STUDIO_PATH}">© 2026 PLUTONOC</a>',
         'data-deferred-src="assets/branding/avatar-bilibili.webp" width="256" height="256"',
         'data-deferred-src="assets/branding/avatar-douyin.webp" width="256" height="256"',
         'data-deferred-src="assets/branding/avatar-xiaohongshu.webp" width="256" height="256"',
@@ -196,7 +196,7 @@ def verify_local(root: Path) -> None:
     for token in (
         '<section class="login-panel" data-login hidden>',
         "<h1>登录</h1>",
-        'name="username"',
+        '管理密钥',
         'name="password"',
         'data-dashboard hidden',
         'data-studio-tab="photos"',
@@ -216,7 +216,8 @@ def verify_local(root: Path) -> None:
     require("https://plutonoc.cn/" in admin_script, "Admin deployment polling does not target the public site")
     require("api.github.com/repos/${githubRepository}/commits/" in admin_script, "Admin Pages status lookup is missing")
     require("check-runs" in admin_script and "check.name === 'deploy'" in admin_script, "Admin does not inspect the Pages check")
-    require("Authorization" not in admin_script and "github_pat_" not in admin_script, "Admin must not send a GitHub credential")
+    require("github_pat_" not in admin_script and "ghp_" not in admin_script, "Admin must not send a GitHub credential")
+    require(f"const studioApi = '{API_SITE}/admin/'" in admin_script and "credentials: 'omit'" in admin_script, "Admin must authenticate only with the site API")
     for marker in (
         "plutonoc.studio.draft.v1.photo",
         "plutonoc.studio.draft.v1.video",
@@ -231,7 +232,7 @@ def verify_local(root: Path) -> None:
     require("sessionStorage" not in admin_script, "Admin draft protection must not use session credential storage")
     require("Pages 部署失败，网站尚未更新" in admin_script, "Admin does not report failed Pages deployments")
     require("尚未确认上线，可继续查询；无需重复提交" in admin_script and "600000" in admin_script and "data-deployment-recheck" in admin_script, "Admin must distinguish unconfirmed deployment from failure")
-    require("app.callFunction" in admin_script and "plutonoc-content-publisher" in admin_script, "Admin server publisher bridge is missing")
+    require("studioRequest('publisher'" in admin_script, "Admin server publisher bridge is missing")
     require(".collection(" not in admin_script, "Admin still queries the blocked CloudBase database")
     require("/git/trees" in publisher_script and "force: false" in publisher_script, "Server atomic Git publishing is missing")
     require("app.auth.getUserInfo()" in publisher_script and "administratorUid" in publisher_script, "Publisher administrator check is missing")
@@ -501,12 +502,8 @@ def verify_remote_admin(url: str, label: str) -> None:
     admin = admin_bytes.decode("utf-8")
     require(admin_type == "text/html", f"Unexpected {label} type: {admin_type}")
     require(f"admin.css?v={ADMIN_STYLE_CACHE_VERSION}" in admin, f"{label} has an old CSS version")
-    require(
-        f"cloudbase-config.js?v={CLOUDBASE_CACHE_VERSION}" in admin,
-        f"{label} has an old CloudBase config version",
-    )
     require(f"admin.js?v={ADMIN_SCRIPT_CACHE_VERSION}" in admin, f"{label} has an old script version")
-    require(CLOUDBASE_SDK_URL in admin, f"{label} CloudBase SDK reference is missing")
+    require(CLOUDBASE_SDK_URL not in admin and "管理密钥" in admin, f"{label} new login is missing")
     require(
         all(token not in admin for token in ("OWNER ACCESS", "VIDEO PUBLISHER", "PHOTOGRAPHY", "FILMS")),
         f"{label} contains obsolete annotations",
@@ -520,7 +517,7 @@ def verify_remote_admin(url: str, label: str) -> None:
     require('data-photo-form' in admin and 'data-publisher' in admin, f"{label} photo studio is missing")
     require('data-github-form' not in admin, f"{label} still asks for a GitHub token")
 
-    for asset in ("admin.css", "admin.js", "admin-analytics.js", "admin-guestbook.js", "cloudbase-config.js"):
+    for asset in ("admin.css", "admin.js", "admin-analytics.js", "admin-guestbook.js"):
         body, actual_type = fetch(urljoin(url, asset))
         require(body, f"Empty {label} asset: {asset}")
         if asset.endswith(".css"):
@@ -559,7 +556,7 @@ def verify_remote(base_url: str) -> None:
             require(expected_video_reference in index, "Deployed video cache version differs from main")
             require(f"script.js?v={SCRIPT_CACHE_VERSION}" in index, "Deployed script has an old cache version")
             require("https://plutonoc.cn/assets/branding/plutonoc-share.jpg" in index, "Deployed sharing metadata is missing")
-            require(f'<a class="footer-admin-entry" href="{CLOUDBASE_ADMIN_URL}">© 2026 PLUTONOC</a>' in index, "Deployed hidden admin entry is missing")
+            require(f'<a class="footer-admin-entry" href="{STUDIO_PATH}">© 2026 PLUTONOC</a>' in index, "Deployed hidden admin entry is missing")
             require('class="admin-entry"' not in index and ">管理</a>" not in index, "Deployed header still exposes the admin entry")
             require('class="arrival-footer reveal"' not in index, "Deployed footer is still controlled by the reveal observer")
             require(CLOUDBASE_SDK_URL not in index, "Homepage still loads the unused CloudBase SDK")
@@ -568,8 +565,7 @@ def verify_remote(base_url: str) -> None:
                 require(body, f"Empty remote asset: {relative}")
                 require(actual_type == expected_type, f"Unexpected type for {relative}: {actual_type}")
 
-            verify_remote_admin(urljoin(base, "admin.html"), "Pages admin page")
-            verify_remote_admin(CLOUDBASE_ADMIN_URL, "CloudBase admin page")
+            verify_remote_admin(urljoin(base, STUDIO_PATH), "Pages admin page")
 
             deployed_gallery_bytes, deployed_gallery_type = fetch(urljoin(base, expected_gallery_reference))
             require(
@@ -632,10 +628,10 @@ def verify_remote(base_url: str) -> None:
                     require(prefix, f"{category} {key} returned an empty response: {relative}")
                     require(actual_type == "image/webp", f"{category} {key} has unexpected type: {actual_type}")
 
-            sdk_prefix, sdk_type, sdk_status = fetch_prefix(CLOUDBASE_SDK_URL)
-            require(sdk_status in {200, 206}, f"Unexpected CloudBase SDK status: {sdk_status}")
-            require(sdk_prefix, "CloudBase SDK returned an empty response")
-            require(sdk_type in {"application/javascript", "text/javascript"}, f"Unexpected CloudBase SDK type: {sdk_type}")
+            book_bytes, book_type = fetch(f"{API_SITE}/guestbook")
+            book = json.loads(book_bytes)
+            require(book_type == "application/json" and book.get("ok") is True and isinstance(book.get("data", {}).get("items"), list),
+                    "Production guestbook API did not return a public page")
 
             for video in deployed_videos:
                 label = video.get("title") or video.get("id") or "Video"
@@ -657,7 +653,7 @@ def verify_remote(base_url: str) -> None:
 
             print(
                 f"Remote site verification passed: {base}; "
-                f"{len(deployed_gallery)} photos, Pages/CloudBase admin, CloudBase SDK and "
+                f"{len(deployed_gallery)} photos, admin, guestbook API and "
                 f"{len(deployed_videos)} current videos/posters are reachable"
             )
             return

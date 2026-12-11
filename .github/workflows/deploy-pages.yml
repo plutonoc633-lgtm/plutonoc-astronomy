@@ -61,6 +61,10 @@ jobs:
           node --test tools/test-media.cjs
           node --check cloudfunctions/plutonoc-content-publisher/index.js
           node --check cloudfunctions/plutonoc-content-publisher/content-runtime.js
+          python cloudflare/sync-validation.py --check
+          python cloudflare/sync-publisher.py --check
+          node --check cloudflare/worker.mjs
+          node cloudflare/preview-publisher-test.mjs
           node tools/build-content.mjs --check
           python tools/build-first-view-assets.py --check
       - name: Verify static site

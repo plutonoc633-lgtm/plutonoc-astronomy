@@ -19,7 +19,7 @@
     const status = root.querySelector('[data-book-list-status]');
     status.textContent = '正在读取';
     try {
-      if (!window.PLUTONOC_GUESTBOOK) await script('guestbook-config.js?v=20260914-guestbook-1');
+      if (!window.PLUTONOC_GUESTBOOK) await script('guestbook-config.js?v=20261211-backend-1');
       await script('guestbook.js?v=20260914-book-layout-1');
       if (!root.dataset.initialized) throw new Error('initialize');
       observer?.disconnect();

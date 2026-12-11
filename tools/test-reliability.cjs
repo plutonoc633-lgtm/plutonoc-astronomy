@@ -32,13 +32,13 @@ function studio(options = {}) {
   }
   const context = { ...d, window: { addEventListener() {} }, document: d.document, console, URL: { createObjectURL: blob => blob.name, revokeObjectURL() {} }, Blob, Uint8Array, AbortSignal, btoa, TextEncoder, crypto: require('node:crypto').webcrypto, setTimeout, clearTimeout, structuredClone, Date, location: { href: 'https://studio.invalid/' } };
   if (options.timers) Object.assign(context, options.timers);
-  const code = read('admin.js').replace('  initialize();', `renderAll = () => {}; pollDeployment = () => {}; window.qa = {
+  const code = read('admin.js').replace(/  loginPanel\.hidden = false;\s*\}\)\(\);\s*$/, `renderAll = () => {}; pollDeployment = () => {}; window.qa = {
     setState(state) { repoState = state; editBases.photo = state; editBases.video = state; },
-    setApp(value) { app = value; }, setFetch(fn) { globalThis.fetch = fn; }, fetchAsset, setPrepare(fn) { preparePhotoFile = fn; },
+    setStudio(fn) { studioRequest = fn; }, setFetch(fn) { globalThis.fetch = fn; }, fetchAsset, setPrepare(fn) { preparePhotoFile = fn; },
     prepared: () => preparedPhoto, preparing: () => preparing.photo,
     publishChanges, onMutation, loadRepositoryContent, invalidateSession, visitorAnalytics,
     getState: () => repoState, resetPhotoForm, resetVideoForm, publisherRequest
-  };`);
+  }; })();`);
   vm.runInNewContext(code, context);
   return { ...d, api: context.window.qa };
 }
@@ -65,11 +65,11 @@ test('only latest image preparation can update preview; reset invalidates pendin
 });
 test('publication keeps its snapshot and blocks refresh while blob upload is pending', async () => {
   const s = studio(), base = state(); s.api.setState(base); let release, submitted; const calls = [];
-  s.api.setApp({ callFunction: async ({ data }) => {
+  s.api.setStudio(async (_, data) => {
     calls.push(data.action);
-    if (data.action === 'createBlob') { await new Promise(resolve => { release = resolve; }); return { result: { ok: true, data: { sha: 'blob' } } }; }
-    submitted = data; return { result: { ok: true, data: { sha: 'c'.repeat(40), treeSha: 'tree' } } };
-  } });
+    if (data.action === 'createBlob') { await new Promise(resolve => { release = resolve; }); return { sha: 'blob' }; }
+    submitted = data; return { sha: 'c'.repeat(40), treeSha: 'tree' };
+  });
   // No rendering/network polling is needed to test the request boundary.
   const button = s.node('qa-submit');
   s.api.onMutation(button, 'click', 'photo', async (event, snapshot) => {
@@ -84,9 +84,9 @@ test('publication keeps its snapshot and blocks refresh while blob upload is pen
 });
 test('content responses arriving after sign-out cannot restore repository state', async () => {
   const s = studio(); let release;
-  s.api.setState(state()); s.api.setApp({ callFunction: () => new Promise(resolve => { release = resolve; }) });
+  s.api.setState(state()); s.api.setStudio(() => new Promise(resolve => { release = resolve; }));
   const request = s.api.loadRepositoryContent(); s.api.invalidateSession();
-  release({ result: { ok: true, data: state() } });
+  release(state());
   await request; assert.equal(s.api.getState(), null);
 });
 
@@ -268,7 +268,7 @@ test('cleanup reports deletion counts and rejects remaining backlog or database 
 
 test('large source fallback verifies Git blob digest instead of trusting a stale public copy', async () => {
   const s=studio(), bytes=Buffer.from('correct-image'), hash=require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-  s.api.setApp({callFunction:async()=>({result:{ok:true,data:{sha:hash,size:bytes.length,sources:['public','pinned']}}})});
+  s.api.setStudio(async()=>({sha:hash,size:bytes.length,sources:['public','pinned']}));
   const urls=[];
   s.api.setFetch(async url=>{urls.push(url);return{ok:true,blob:async()=>new Blob([url==='public'?'outdated-data':bytes])}});
   const blob=await s.api.fetchAsset('assets/gallery/a.jpg',[],'a'.repeat(40));

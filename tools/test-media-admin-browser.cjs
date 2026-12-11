@@ -6,9 +6,7 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
   try {
     const page = await browser.newPage();
     // Exercise the public metadata reader; no login or publishing request is made.
-    await page.route('https://static.cloudbase.net/cloudbase-js-sdk/**', route => route.fulfill({
-      contentType: 'application/javascript', body: 'window.cloudbase={init(){throw Error("QA: login disabled")}};'
-    }));
+    await page.route('https://api.plutonoc.cn/admin/**', route => route.abort());
     const clip = fs.readFileSync('assets/videos/jupiter.mp4');
     await page.route('https://media.test/film.mp4', route => route.fulfill({
       status: 200, contentType: 'video/mp4', body: clip,
@@ -26,7 +24,7 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
     console.log('PASS studio reads real cross-origin video metadata without requiring CORS or login/publishing calls.');
     await page.close();
 
-    // Exercise the actual editor controls against a local read-only SDK fixture.
+    // Exercise the actual editor controls against a read-only HTTP fixture.
     // Every non-load call fails; this test cannot publish or access production data.
     const editor = await browser.newPage();
     const errors = []; editor.on('pageerror', error => errors.push(error.message));
@@ -34,17 +32,23 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
       headSha: 'a'.repeat(40), gallery: JSON.parse(fs.readFileSync('content/gallery.json')),
       videos: JSON.parse(fs.readFileSync('content/videos.json')),
     };
-    await editor.route('https://static.cloudbase.net/cloudbase-js-sdk/**', route => route.fulfill({
-      contentType: 'application/javascript', body: `window.qaCalls=[]; window.cloudbase={init(){
-        let signedIn=true, changed;
-        const auth={getCurrentUser:()=>signedIn?{uid:'qa'}:null,onLoginStateChanged(fn){changed=fn},async signOut(){signedIn=false;changed?.(null)}};
-        return {auth:()=>auth,async callFunction({name,data}){
-          qaCalls.push([name,data.action]);
-          if(name==='plutonoc-content-publisher'&&data.action==='load') return {result:{ok:true,data:${JSON.stringify(fixture)}}};
-          throw Error('QA: writes and other cloud services disabled');
-        }};
-      }};`
-    }));
+    const calls = [];
+    await editor.route('https://api.plutonoc.cn/admin/**', async route => {
+      const request = route.request();
+      const headers = {
+        'Access-Control-Allow-Origin': new URL(adminUrl).origin,
+        'Access-Control-Allow-Headers': 'authorization, content-type',
+        'Access-Control-Allow-Methods': 'OPTIONS, POST'
+      };
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      assert.equal(request.headers().authorization, 'Bearer local-studio-qa-key');
+      const name = new URL(request.url()).pathname.split('/').at(-1);
+      const { action } = request.postDataJSON();
+      calls.push([name, action]);
+      if (name === 'session') return route.fulfill({ headers, json: { ok:true, data:{ authenticated:true } } });
+      if (name === 'publisher' && action === 'load') return route.fulfill({ headers, json: { ok:true, data:fixture } });
+      return route.abort();
+    });
     await editor.addInitScript(() => {
       window.qaReaders = [];
       const create = document.createElement.bind(document);
@@ -64,7 +68,10 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
       releases.push(async () => { try { await route.fulfill({contentType:'video/mp4',body:clip}); } catch {} resolve(); });
     }));
     await editor.route('https://media.test/ready.mp4', route => route.fulfill({contentType:'video/mp4',body:clip}));
-    await editor.goto(new URL('admin.html', process.env.PLUTONOC_TEST_URL || 'http://127.0.0.1:9011/').href);
+    const adminUrl = new URL('admin.html', process.env.PLUTONOC_TEST_URL || 'http://127.0.0.1:9011/').href;
+    await editor.goto(adminUrl);
+    await editor.getByLabel('管理密钥').fill('local-studio-qa-key');
+    await editor.locator('[data-login-form] button').click();
     await editor.waitForFunction(() => document.querySelector('[data-publish-state]').textContent.includes('内容已连接'));
     await editor.locator('[data-studio-tab="videos"]').click();
     const form = editor.locator('[data-video-form]'), url = form.locator('[name="videoUrl"]');
@@ -118,7 +125,7 @@ const { chromium, launchOptions } = require('./browser-test-runtime.cjs');
     assert.ok(await editor.locator('[data-dashboard]').isHidden());
     assert.equal(await form.locator('[name="duration"]').inputValue(), '');
     for (const release of releases) await release();
-    assert.deepEqual(await editor.evaluate(() => qaCalls), [['plutonoc-content-publisher','load']]);
+    assert.deepEqual(calls, [['session',undefined], ['publisher','load']]);
     assert.deepEqual(errors, []);
     console.log('PASS actual editor controls: valid stored/default ratios, stale reads cancelled on edit/manual change/source/reset/logout, native 15s timeout cleanup and retry; no writes.');
   } finally { await browser.close(); }

@@ -3,14 +3,12 @@
 
   const $ = (selector, root = document) => root?.querySelector(selector);
   const $$ = (selector, root = document) => [...(root?.querySelectorAll(selector) || [])];
-  const config = window.PLUTONOC_CLOUDBASE || {};
-  const publisherFunction = 'plutonoc-content-publisher';
+  const studioApi = 'https://api.plutonoc.cn/admin/';
   const publicSiteUrl = 'https://plutonoc.cn/';
   const githubRepository = 'plutonoc633-lgtm/plutonoc-astronomy';
   const detailKeys = ['date', 'location', 'equipment', 'parameters', 'process', 'story', 'notes'];
   const categoryOrder = ['deepsky', 'sunmoon', 'planet', 'nightscape', 'earth'];
   const categoryLabels = { deepsky: '深空', sunmoon: '日月', planet: '行星', nightscape: '星野', earth: '大地' };
-  const setupPanel = $('[data-setup]');
   const loginPanel = $('[data-login]');
   const dashboard = $('[data-dashboard]');
   const publisher = $('[data-publisher]');
@@ -21,26 +19,32 @@
   const photoForm = $('[data-photo-form]');
   const videoForm = $('[data-video-form]');
   const confirmDialog = $('[data-confirm-dialog]');
-  let app;
-  let auth;
-  function createAnalytics() {
-    try { return window.createVisitorAnalytics(async (action, data) => {
-    const response = await withTimeout(app.callFunction({ name: 'plutonoc-analytics-query', data: { action, ...data }, parse: true }), 35000);
-    const result = typeof response.result === 'string' ? JSON.parse(response.result) : response.result;
-    if (!result?.ok) throw new Error(result?.error?.message || '统计暂时不可用，请刷新重试');
+  let studioKey = '';
+  async function studioRequest(route, data, timeout = 35000, key = studioKey) {
+    const response = await fetch(studioApi + route, {
+      method: 'POST',
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(timeout),
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8', Authorization: 'Bearer ' + key },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.ok) {
+      const error = new Error(result?.error?.message || '后台接口暂时不可用');
+      error.code = result?.error?.code || 'STUDIO_UNAVAILABLE';
+      throw error;
+    }
     return result.data;
-    }); } catch {
+  }
+  function createAnalytics() {
+    try { return window.createVisitorAnalytics((action, data) => studioRequest('analytics', { action, ...data })); } catch {
       return { show() { $('[data-stats-status]').textContent = '访客统计暂时不可用，请刷新重试；作品管理仍可使用。'; }, reset() { $('[data-stats-status]').textContent = ''; } };
     }
   }
   const visitorAnalytics = createAnalytics();
   function createGuestbook() {
-    try { return window.createGuestbookAdmin(async (action, data) => {
-      const response = await withTimeout(app.callFunction({ name: 'plutonoc-guestbook-admin', data: { action, ...data }, parse: true }), 20000);
-      const result = typeof response.result === 'string' ? JSON.parse(response.result) : response.result;
-      if (!result?.ok) throw new Error(result?.error?.message || '留言簿暂时不可用');
-      return result.data;
-    }); } catch {
+    try { return window.createGuestbookAdmin((action, data) => studioRequest('guestbook', { action, ...data }, 20000)); } catch {
       return { show() { $('[data-admin-book-status]').textContent = '留言模块未能加载，请刷新重试；其他功能仍可使用。'; }, reset() { $('[data-admin-book-list]').replaceChildren(); $('[data-admin-book-status]').textContent = ''; } };
     }
   }
@@ -57,10 +61,6 @@
   const preparing = { photo: false, video: false };
   let videoProbe = null;
   const publicAsset = path => path ? new URL(path, publicSiteUrl).href : '';
-  function withTimeout(promise, ms = 65000) {
-    let timer;
-    return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('请求超时，请刷新核对状态后重试')), ms); })]).finally(() => clearTimeout(timer));
-  }
   function syncPreparation() {
     for (const [kind, form] of [['photo', photoForm], ['video', videoForm]]) {
       $('button[type="submit"]', form).disabled = publishing || preparing[kind] || (kind === 'video' && Boolean(videoProbe));
@@ -294,34 +294,13 @@
     return Object.fromEntries(detailKeys.map(key => [key, String(details[key] || '').trim()]));
   }
 
-  function cloudOptions() {
-    const options = { env: config.envId, region: config.region || 'ap-shanghai' };
-    if (config.clientId) options.clientId = config.clientId;
-    if (config.accessKey) options.accessKey = config.accessKey;
-    return options;
-  }
-
-  async function currentUser() {
-    if (typeof auth.getCurrentUser === 'function') return auth.getCurrentUser();
-    if (typeof auth.getCurrenUser === 'function') return auth.getCurrenUser();
-    return auth.currentUser || null;
-  }
-
-  async function signIn(username, password) {
-    if (typeof auth.signIn === 'function') return auth.signIn({ username, password });
-    if (username.includes('@') && typeof auth.signInWithEmailAndPassword === 'function') {
-      return auth.signInWithEmailAndPassword(username, password);
-    }
-    return auth.signInWithUsernameAndPassword(username, password);
-  }
-
   function formatError(error) {
     const detail = error?.message || error?.error_description || error?.code || String(error);
     if (/GITHUB_AUTH|凭据无效|凭据.*过期/i.test(detail)) return '服务器端发布凭据已过期，请联系维护者更新';
     if (/GITHUB_PERMISSION|权限不足|FORBIDDEN|无权发布/i.test(detail)) return '当前账号无权发布内容';
     if (/CONFIG_REQUIRED|尚未配置/i.test(detail)) return '发布服务尚未完成服务器配置';
     if (/409|422|conflict|reference update failed/i.test(detail)) return '远端内容已变化。你的表单仍保留，请刷新内容后再发布';
-    if (/password|credential|login|auth/i.test(detail)) return '登录失败，请检查账号和密码';
+    if (/password|credential|login|auth/i.test(detail)) return '登录失败，请检查管理密钥';
     if (/FILE_TOO_LARGE|单文件限制|request.*large/i.test(detail)) return '网页图片仍然过大，请先压缩原图后重试';
     if (/network|fetch/i.test(detail)) return '网络请求失败，请检查连接后重试';
     return detail;
@@ -339,22 +318,9 @@
   async function publisherRequest(action, data = {}) {
     if (publishing && publicationAuthEpoch !== authEpoch) throw new Error('登录状态已变化，操作已取消');
     const epoch = authEpoch;
-    const response = await withTimeout(app.callFunction({
-      name: publisherFunction,
-      data: { action, ...data },
-      parse: true,
-    }));
+    const result = await studioRequest('publisher', { action, ...data }, 65000);
     if (epoch !== authEpoch) throw new Error('登录状态已变化');
-    let result = response?.result;
-    if (typeof result === 'string') {
-      try { result = JSON.parse(result); } catch {}
-    }
-    if (!result?.ok) {
-      const error = new Error(result?.error?.message || response?.message || '发布服务调用失败');
-      error.code = result?.error?.code || response?.code || 'PUBLISHER_ERROR';
-      throw error;
-    }
-    return result.data;
+    return result;
   }
 
   async function loadRepositoryContent() {
@@ -1268,17 +1234,23 @@
   $('[data-login-form]').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
+    const button = $('button[type="submit"]', form);
+    if (button.disabled) return;
+    button.disabled = true;
     setMessage($('[data-login-message]'), '正在登录');
     try {
-      await signIn(form.username.value.trim(), form.password.value);
+      const key = form.elements.password.value.trim();
+      await studioRequest('session', {}, 15000, key);
+      studioKey = key;
       form.reset();
       await showDashboard();
     } catch (error) {
       setMessage($('[data-login-message]'), formatError(error), true);
-    }
+    } finally { button.disabled = false; }
   });
 
-  signOutButton.addEventListener('click', async () => {
+  signOutButton.addEventListener('click', () => {
+    studioKey = '';
     invalidateSession();
     dashboard.hidden = true;
     clearDraft('photo');
@@ -1286,8 +1258,7 @@
     publisher.hidden = true;
     signOutButton.hidden = true;
     loginPanel.hidden = false;
-    try { await withTimeout(auth.signOut(), 15000); }
-    catch { setMessage($('[data-login-message]'), '退出登录未完成，请刷新后重试。', true); }
+    setMessage($('[data-login-message]'), '');
   });
 
   async function showDashboard() {
@@ -1309,29 +1280,5 @@
     }
   }
 
-  async function initialize() {
-    if (!config.envId || !window.cloudbase) {
-      setupPanel.hidden = false;
-      return;
-    }
-    try {
-      app = window.cloudbase.init(cloudOptions());
-      auth = app.auth({ persistence: 'local' });
-      auth.onLoginStateChanged?.(state => {
-        if (!state) {
-          invalidateSession();
-          dashboard.hidden = true;
-          signOutButton.hidden = true;
-          loginPanel.hidden = false;
-        }
-      });
-      if (await currentUser()) await showDashboard();
-      else loginPanel.hidden = false;
-    } catch (error) {
-      setupPanel.hidden = false;
-      $('p', setupPanel).textContent = `CloudBase 初始化失败：${formatError(error)}`;
-    }
-  }
-
-  initialize();
+  loginPanel.hidden = false;
 })();
